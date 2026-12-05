@@ -1,40 +1,36 @@
-#!/usr/bin/env python3
-"""news-image-20261205 entry program: copy the bundled entry.png to
-/output/entry.png.
+"""The 5 December 2026 news-image entry program.
 
-Deterministic, standard library only: no network, no randomness, no
-timestamps in the output. Outside the grader's container,
-MAKEFUN_OUTPUT_DIR stands in for /output, mirroring the kit starter.
+Copies the bundled poster (entry.png) into the make.fun output
+directory and verifies the copy byte-for-byte by size.
+
+Deterministic: no network, no randomness, no timestamps.
+
+Gate limits the image must satisfy: PNG or JPEG, at most 1 MiB,
+at most 1024 by 1024 pixels.
 """
 
 import os
 import shutil
 import sys
-from pathlib import Path
-
-HERE = Path(__file__).resolve().parent
-OUT_DIR = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
 
 
 def main():
-    src = HERE / "entry.png"
-    dst = OUT_DIR / "entry.png"
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(src, dst)
-    # Verify the copy landed intact before reporting success.
-    if not dst.is_file():
-        print(f"error: output not written: {dst}", file=sys.stderr)
+    here = os.path.dirname(os.path.abspath(__file__))
+    source = os.path.join(here, "entry.png")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    dest = os.path.join(out_dir, "entry.png")
+
+    shutil.copyfile(source, dest)
+
+    if not os.path.exists(dest):
+        print("error: output file was not created", file=sys.stderr)
         sys.exit(1)
-    src_size = src.stat().st_size
-    dst_size = dst.stat().st_size
-    if dst_size == 0:
-        print(f"error: output is empty: {dst}", file=sys.stderr)
+    if os.path.getsize(dest) == 0:
+        print("error: output file is empty", file=sys.stderr)
         sys.exit(1)
-    if dst_size != src_size:
-        print(
-            f"error: output size {dst_size} != source size {src_size}: {dst}",
-            file=sys.stderr,
-        )
+    if os.path.getsize(dest) != os.path.getsize(source):
+        print("error: output file size does not match the source", file=sys.stderr)
         sys.exit(1)
 
 
